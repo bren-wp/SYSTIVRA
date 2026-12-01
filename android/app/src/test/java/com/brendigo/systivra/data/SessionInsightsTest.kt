@@ -74,6 +74,40 @@ class SessionInsightsTest {
         assertNull(result.batteryNetPercentPointsPerHour)
     }
 
+    @Test fun cpuStatisticsUseOnlyValidMeasuredPercentages() {
+        val result = analyzeSessionReadings(listOf(
+            reading(1000L, null, null, cpuLoad = "10%"),
+            reading(2000L, null, null, cpuLoad = "70%"),
+            reading(3000L, null, null, cpuLoad = "NaN%"),
+            reading(4000L, null, null, cpuLoad = "101%"),
+            reading(5000L, null, null, cpuLoad = null)
+        ))
+        assertEquals(2, result.cpuSampleCount)
+        assertEquals(10.0, result.cpuMinPercent!!, 0.0001)
+        assertEquals(70.0, result.cpuMaxPercent!!, 0.0001)
+        assertEquals(40.0, result.cpuMeanPercent!!, 0.0001)
+        val missing = analyzeSessionReadings(emptyList())
+        assertEquals(0, missing.cpuSampleCount)
+        assertNull(missing.cpuMeanPercent)
+    }
+
+    @Test fun ramStatisticsNormalizeBinaryUnitsAndRejectUnknownValues() {
+        val result = analyzeSessionReadings(listOf(
+            reading(1000L, null, null, ram = "1.5 GiB"),
+            reading(2000L, null, null, ram = "512 MiB"),
+            reading(3000L, null, null, ram = "NaN MiB"),
+            reading(4000L, null, null, ram = "-2 MiB"),
+            reading(5000L, null, null, ram = "3 GB"),
+            reading(6000L, null, null, ram = null)
+        ))
+        assertEquals(2, result.ramSampleCount)
+        assertEquals(512.0, result.ramMinMiB!!, 0.0001)
+        assertEquals(1536.0, result.ramMaxMiB!!, 0.0001)
+        assertEquals(1024.0, result.ramMeanMiB!!, 0.0001)
+        assertNull(analyzeSessionReadings(emptyList()).ramMeanMiB)
+        assertNull(parseAvailableRamMiB("1e308 GiB"))
+    }
+
     @Test fun jsonDoesNotLeakDeviceIdentityAndEscapesText() {
         val json = buildSessionJson(listOf(
             reading(1_000L, "66.5%", null, "Alert \"hot\"\nLine", "25.4%", "3\\ GB")

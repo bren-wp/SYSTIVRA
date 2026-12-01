@@ -11,6 +11,11 @@ class CpuSamplerTest {
         assertEquals(CpuTicks(900, 720), parseCpuTicks(row))
     }
 
+    @Test fun guestTicksAreNotCountedTwiceAndOverflowIsRejected() {
+        assertEquals(CpuTicks(900, 720), parseCpuTicks("cpu 100 20 50 700 20 5 5 0 30 10"))
+        assertNull(parseCpuTicks("cpu 9223372036854775807 1 0 0 0 0 0 0"))
+    }
+
     @Test fun ignoresInvalidOrPerCoreRows() {
         assertNull(parseCpuTicks("cpu0 1 2 3 4 5 6 7"))
         assertNull(parseCpuTicks("cpu 1 2 3"))

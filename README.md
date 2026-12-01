@@ -82,7 +82,7 @@ The app requests no camera/microphone recording or floating-window permission. O
 
 [**Open GitHub Releases**](https://github.com/bren-wp/SYSTIVRA/releases)
 
-The current development candidate is **v0.12.0-preview.13** (versionCode 27). It preserves active recording sessions during cleanup and exposes every retained session with its actual last sample time. [Preview 12](https://github.com/bren-wp/SYSTIVRA/releases/tag/v0.12.0-preview.12) is the previously published test build; check [GitHub Releases](https://github.com/bren-wp/SYSTIVRA/releases) for the latest **successfully published** version. Full Android device, accessibility and 1:1 visual validation are still separate acceptance tasks.
+The current development candidate is **v0.12.0-preview.13** (versionCode 27). It preserves active recording sessions during cleanup, exposes every retained session with its actual last sample time, improves CPU counter accuracy and diagnostic controls, and adds CPU/RAM statistics to saved-session insights. [Preview 12](https://github.com/bren-wp/SYSTIVRA/releases/tag/v0.12.0-preview.12) is the previously published test build; check [GitHub Releases](https://github.com/bren-wp/SYSTIVRA/releases) for the latest **successfully published** version. Full Android device, accessibility and 1:1 visual validation are still separate acceptance tasks.
 
 Release assets distinguish the **debug-signed APK** (for installation/testing) from an **unsigned AAB** (not ready for a Google Play upload). Production signing requires a private signing key that must never be committed.
 
