@@ -15,7 +15,10 @@ class CpuSampler {
     @Synchronized
     fun samplePercent(): String? {
         val row = runCatching { File("/proc/stat").bufferedReader().use { it.readLine() } }.getOrNull()
-        val current = parseCpuTicks(row) ?: return null
+        val current = parseCpuTicks(row) ?: run {
+            previous = null
+            return null
+        }
         val load = cpuLoadPercent(previous, current)
         previous = current
         return load?.let { String.format(Locale.US, "%.1f%%", it) }
@@ -31,10 +34,14 @@ internal fun parseCpuTicks(row: String?): CpuTicks? {
     val numbers = tokens.drop(1).take(10).map { it.toLongOrNull() }
     if (numbers.size < 7 || numbers.any { it == null || it < 0 }) return null
     val ticks = numbers.filterNotNull()
-    return CpuTicks(
-        total = ticks.sum(),
-        idle = ticks[3] + ticks.getOrElse(4) { 0L }
-    )
+    // Linux user/nice already include guest/guest_nice. Sum only the
+    // first eight fields (through steal), rejecting counter overflow.
+    var total = 0L
+    for (tick in ticks.take(8)) {
+        if (tick > Long.MAX_VALUE - total) return null
+        total += tick
+    }
+    return CpuTicks(total = total, idle = ticks[3] + ticks[4])
 }
 
 internal fun cpuLoadPercent(previous: CpuTicks?, current: CpuTicks): Double? {

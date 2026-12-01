@@ -74,6 +74,23 @@ class SessionInsightsTest {
         assertNull(result.batteryNetPercentPointsPerHour)
     }
 
+    @Test fun cpuStatisticsUseOnlyValidMeasuredPercentages() {
+        val result = analyzeSessionReadings(listOf(
+            reading(1000L, null, null, cpuLoad = "10%"),
+            reading(2000L, null, null, cpuLoad = "70%"),
+            reading(3000L, null, null, cpuLoad = "NaN%"),
+            reading(4000L, null, null, cpuLoad = "101%"),
+            reading(5000L, null, null, cpuLoad = null)
+        ))
+        assertEquals(2, result.cpuSampleCount)
+        assertEquals(10.0, result.cpuMinPercent!!, 0.0001)
+        assertEquals(70.0, result.cpuMaxPercent!!, 0.0001)
+        assertEquals(40.0, result.cpuMeanPercent!!, 0.0001)
+        val missing = analyzeSessionReadings(emptyList())
+        assertEquals(0, missing.cpuSampleCount)
+        assertNull(missing.cpuMeanPercent)
+    }
+
     @Test fun jsonDoesNotLeakDeviceIdentityAndEscapesText() {
         val json = buildSessionJson(listOf(
             reading(1_000L, "66.5%", null, "Alert \"hot\"\nLine", "25.4%", "3\\ GB")

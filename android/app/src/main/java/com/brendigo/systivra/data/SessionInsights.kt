@@ -19,7 +19,11 @@ data class SessionInsights(
     val temperatureMinCelsius: Double?,
     val temperatureMaxCelsius: Double?,
     val temperatureMeanCelsius: Double?,
-    val thermalStates: Map<String, Int>
+    val thermalStates: Map<String, Int>,
+    val cpuSampleCount: Int = 0,
+    val cpuMinPercent: Double? = null,
+    val cpuMaxPercent: Double? = null,
+    val cpuMeanPercent: Double? = null
 ) {
     val elapsedMillis: Long?
         get() = if (firstAt == null || lastAt == null) null
@@ -56,6 +60,7 @@ fun analyzeSessionReadings(samples: List<DeviceSnapshot>): SessionInsights {
     val temperatures = ordered.mapNotNull {
         it.batteryTemperatureCelsius()
     }
+    val cpu = ordered.mapNotNull { parseBatteryPercent(it.cpuLoadText()) }
     val states = ordered.mapNotNull {
         it.thermalStatusText()?.trim()?.takeIf(String::isNotEmpty)
     }.groupingBy { it }.eachCount().toSortedMap()
@@ -82,6 +87,10 @@ fun analyzeSessionReadings(samples: List<DeviceSnapshot>): SessionInsights {
         temperatureMinCelsius = temperatures.minOrNull(),
         temperatureMaxCelsius = temperatures.maxOrNull(),
         temperatureMeanCelsius = if (temperatures.isEmpty()) null else temperatures.average(),
-        thermalStates = states
+        thermalStates = states,
+        cpuSampleCount = cpu.size,
+        cpuMinPercent = cpu.minOrNull(),
+        cpuMaxPercent = cpu.maxOrNull(),
+        cpuMeanPercent = if (cpu.isEmpty()) null else cpu.average()
     )
 }

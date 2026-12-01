@@ -89,7 +89,9 @@ internal fun ComponentTest() {
     val hasVibrator = vibrator?.hasVibrator() == true
     var vibrationFeedback by rememberSaveable { mutableStateOf("Not tested") }
     var speakerFeedback by rememberSaveable { mutableStateOf("Not tested") }
-    var speakerWasPlayed by rememberSaveable { mutableStateOf(false) }
+    var speakerWasPlayed by remember { mutableStateOf(false) }
+    var speakerTesting by remember { mutableStateOf(false) }
+    var vibrationWasRequested by remember { mutableStateOf(false) }
     var speakerVerdict by rememberSaveable {
         mutableStateOf(verdictPrefs.getString("speaker", "Not assessed") ?: "Not assessed")
     }
@@ -145,13 +147,15 @@ PanelCard {
                 Text("Speaker audio test", fontWeight = FontWeight.Bold, fontSize = 18.sp)
                 Text("Play a short tone and confirm whether you hear it. No microphone access.", color = Muted, fontSize = 13.sp)
                 Text(speakerFeedback, color = Muted, fontSize = 12.sp)
-                Button(onClick = {
+                Button(enabled = !speakerTesting, onClick = {
+                    speakerTesting = true
                     soundScope.launch {
                         speakerWasPlayed = false
                         speakerFeedback = "Testing audio output…"
                         val tone = runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, 45) }.getOrNull()
                         if (tone == null) {
                             speakerFeedback = "The device audio output is unavailable"
+                            speakerTesting = false
                         } else {
                             try {
                                 val played = runCatching {
@@ -163,19 +167,20 @@ PanelCard {
                                 delay(400)
                             } finally {
                                 runCatching { tone.release() }
+                                speakerTesting = false
                             }
                         }
                     }
                 }) { Text("Play test tone") }
                 Text("User-confirmed result: " + speakerVerdict, color = Mint)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(enabled = speakerWasPlayed, colors = ButtonDefaults.buttonColors(
+                    Button(enabled = speakerWasPlayed && !speakerTesting, colors = ButtonDefaults.buttonColors(
                         disabledContainerColor = Raised, disabledContentColor = Muted
                     ), onClick = {
                         speakerVerdict = "Pass (user-confirmed)"
                         verdictPrefs.edit().putString("speaker", speakerVerdict).apply()
                     }) { Text("Pass") }
-                    Button(enabled = speakerWasPlayed, colors = ButtonDefaults.buttonColors(
+                    Button(enabled = speakerWasPlayed && !speakerTesting, colors = ButtonDefaults.buttonColors(
                         disabledContainerColor = Raised, disabledContentColor = Muted
                     ), onClick = {
                         speakerVerdict = "Fail (user-confirmed)"
@@ -196,6 +201,7 @@ PanelCard {
                 Button(enabled = hasVibrator, colors = ButtonDefaults.buttonColors(
                         disabledContainerColor = Raised, disabledContentColor = Muted
                     ), onClick = {
+                    vibrationWasRequested = false
                     vibrationFeedback = runCatching {
                         if (Build.VERSION.SDK_INT >= 26) {
                             vibrator?.vibrate(
@@ -205,18 +211,19 @@ PanelCard {
                             @Suppress("DEPRECATION")
                             vibrator?.vibrate(200L)
                         }
+                        vibrationWasRequested = true
                         "Pulse requested. Did you feel it?"
                     }.getOrElse { "Vibration could not be started" }
                 }) { Text("Test vibration") }
                 Text("User-confirmed result: " + vibrationVerdict, color = Mint)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(enabled = hasVibrator, colors = ButtonDefaults.buttonColors(
+                    Button(enabled = hasVibrator && vibrationWasRequested, colors = ButtonDefaults.buttonColors(
                         disabledContainerColor = Raised, disabledContentColor = Muted
                     ), onClick = {
                         vibrationVerdict = "Pass (user-confirmed)"
                         verdictPrefs.edit().putString("vibration", vibrationVerdict).apply()
                     }) { Text("Pass") }
-                    Button(enabled = hasVibrator, colors = ButtonDefaults.buttonColors(
+                    Button(enabled = hasVibrator && vibrationWasRequested, colors = ButtonDefaults.buttonColors(
                         disabledContainerColor = Raised, disabledContentColor = Muted
                     ), onClick = {
                         vibrationVerdict = "Fail (user-confirmed)"
