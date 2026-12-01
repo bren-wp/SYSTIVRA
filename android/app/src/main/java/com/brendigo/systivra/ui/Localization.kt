@@ -82,6 +82,8 @@ Illustrative visual · not a measured reading|Ilustracija · nije mjerenje
 Architecture|Arhitektura
 Core count|Broj jezgri
 CPU load|Opterećenje CPU-a
+Measured CPU load|Izmjereno opterećenje CPU-a
+Available RAM statistics|Statistika slobodnog RAM-a
 Data availability|Dostupnost podataka
 CPU Core Inspector|Pregled jezgri CPU-a
 Core information|Podaci o jezgrama

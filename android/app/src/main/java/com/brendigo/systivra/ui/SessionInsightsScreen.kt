@@ -65,7 +65,19 @@ fun SessionInsightsScreen(samples: List<DeviceSnapshot>, open: (String) -> Unit)
                 "\nValid readings: " + insights.temperatureSampleCount
         ),
         "Reported thermal states" to insights.thermalStates.entries
-            .joinToString("\n") { "${it.key}: ${it.value} readings" }.ifEmpty { "Unavailable" }
+            .joinToString("\n") { "${it.key}: ${it.value} readings" }.ifEmpty { "Unavailable" },
+        "Measured CPU load" to (
+            "Range: " + fmt(insights.cpuMinPercent, "%") + " – " +
+                fmt(insights.cpuMaxPercent, "%") +
+                "\nMean: " + fmt(insights.cpuMeanPercent, "%") +
+                "\nValid readings: " + insights.cpuSampleCount + " / " + insights.sampleCount
+        ),
+        "Available RAM statistics" to (
+            "Range: " + fmt(insights.ramMinMiB, " MiB") + " – " +
+                fmt(insights.ramMaxMiB, " MiB") +
+                "\nMean: " + fmt(insights.ramMeanMiB, " MiB") +
+                "\nValid readings: " + insights.ramSampleCount + " / " + insights.sampleCount
+        )
     )
     var page by rememberSaveable { mutableIntStateOf(0) }
     val current = page.coerceIn(0, pageCount(items.size, 1) - 1)

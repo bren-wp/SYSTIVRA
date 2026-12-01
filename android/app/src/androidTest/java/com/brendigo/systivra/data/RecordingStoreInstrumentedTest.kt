@@ -279,4 +279,44 @@ class RecordingStoreInstrumentedTest {
         }
     }
 
+
+    @Test fun pruningRetainsActiveSessionWaitingForFirstSample() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val name = "systivra-test-active-prune.db"
+        context.deleteDatabase(name)
+        try {
+            RecordingStore(context, name).use { store ->
+                val first = store.startSession(1000L)
+                val waiting = store.startSession(2000L)
+                store.insert(first, snapshot(3000L))
+                store.insert(waiting, snapshot(4000L))
+                assertEquals(2, store.listSessions().size)
+                assertEquals(1, store.readSession(waiting).size)
+            }
+        } finally {
+            context.deleteDatabase(name)
+        }
+    }
+
+    @Test fun libraryExposesAllRetainedSessionsAndActualLastSampleTime() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val name = "systivra-test-library-retention.db"
+        context.deleteDatabase(name)
+        try {
+            RecordingStore(context, name).use { store ->
+                repeat(105) { index ->
+                    val start = 1000L + index * 10000L
+                    val id = store.startSession(start)
+                    store.insert(id, snapshot(start + 1000L))
+                    store.stopSession(id, start + 9000L)
+                }
+                val sessions = store.listSessions()
+                assertEquals(105, sessions.size)
+                assertEquals(105, sessions.sumOf { it.sampleCount })
+                assertTrue(sessions.all { it.lastSampleAt - it.startedAt == 1000L })
+            }
+        } finally {
+            context.deleteDatabase(name)
+        }
+    }
 }

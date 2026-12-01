@@ -19,7 +19,15 @@ data class SessionInsights(
     val temperatureMinCelsius: Double?,
     val temperatureMaxCelsius: Double?,
     val temperatureMeanCelsius: Double?,
-    val thermalStates: Map<String, Int>
+    val thermalStates: Map<String, Int>,
+    val cpuSampleCount: Int = 0,
+    val cpuMinPercent: Double? = null,
+    val cpuMaxPercent: Double? = null,
+    val cpuMeanPercent: Double? = null,
+    val ramSampleCount: Int = 0,
+    val ramMinMiB: Double? = null,
+    val ramMaxMiB: Double? = null,
+    val ramMeanMiB: Double? = null
 ) {
     val elapsedMillis: Long?
         get() = if (firstAt == null || lastAt == null) null
@@ -43,6 +51,18 @@ internal fun parseBatteryTemperature(text: String?): Double? {
     return value?.takeIf { it.isFinite() && it in -50.0..100.0 }
 }
 
+/** Normalize only the binary units written by DeviceMetrics; never guess unknown units. */
+internal fun parseAvailableRamMiB(text: String?): Double? {
+    val raw = text?.trim() ?: return null
+    val scale = when {
+        raw.endsWith(" GiB") -> 1024.0
+        raw.endsWith(" MiB") -> 1.0
+        else -> return null
+    }
+    val value = raw.substringBeforeLast(' ').toDoubleOrNull() ?: return null
+    return (value * scale).takeIf { it.isFinite() && it >= 0.0 }
+}
+
 fun analyzeSessionReadings(samples: List<DeviceSnapshot>): SessionInsights {
     val ordered = samples.asSequence()
         .filter { it.time > 0L }
@@ -56,6 +76,8 @@ fun analyzeSessionReadings(samples: List<DeviceSnapshot>): SessionInsights {
     val temperatures = ordered.mapNotNull {
         it.batteryTemperatureCelsius()
     }
+    val cpu = ordered.mapNotNull { parseBatteryPercent(it.cpuLoadText()) }
+    val ram = ordered.mapNotNull { parseAvailableRamMiB(it.availableRamText()) }
     val states = ordered.mapNotNull {
         it.thermalStatusText()?.trim()?.takeIf(String::isNotEmpty)
     }.groupingBy { it }.eachCount().toSortedMap()
@@ -82,6 +104,14 @@ fun analyzeSessionReadings(samples: List<DeviceSnapshot>): SessionInsights {
         temperatureMinCelsius = temperatures.minOrNull(),
         temperatureMaxCelsius = temperatures.maxOrNull(),
         temperatureMeanCelsius = if (temperatures.isEmpty()) null else temperatures.average(),
-        thermalStates = states
+        thermalStates = states,
+        cpuSampleCount = cpu.size,
+        cpuMinPercent = cpu.minOrNull(),
+        cpuMaxPercent = cpu.maxOrNull(),
+        cpuMeanPercent = if (cpu.isEmpty()) null else cpu.average(),
+        ramSampleCount = ram.size,
+        ramMinMiB = ram.minOrNull(),
+        ramMaxMiB = ram.maxOrNull(),
+        ramMeanMiB = if (ram.isEmpty()) null else ram.average()
     )
 }

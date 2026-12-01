@@ -1,3 +1,10 @@
+## v0.12.0-preview.13 — recording integrity and complete retained history (2026-12-01)
+
+- Preserve active empty sessions during routine cleanup, expose all retained sessions, and report actual sampled duration.
+- Correct CPU guest accounting and counter overflow; require actual speaker/vibration requests before user-confirmed diagnostic verdicts; add measured CPU and available RAM statistics and coverage to Session Insights.
+- Add instrumented SQLite regression tests; defer incompatible Compose BOM upgrades pending SDK migration.
+- Android versionCode **27**; exact-SHA developer preview release gate. Full device/visual acceptance and Play signing remain pending.
+
 ## v0.12.0-preview.12 — safe saved-session switching, CSV security and compact UI (2026-11-22)
 
 - Selecting a recording now immediately clears stale readings and displays a loading state before showing session analysis, insights or export controls. SQLite responses are accepted only for the matching selection generation; a slow earlier query cannot overwrite a newer selection. Clear/delete paths invalidate pending state.

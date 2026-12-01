@@ -170,12 +170,12 @@ class RecordingStore(
         val sessions = mutableListOf<RecordedSession>()
         readableDatabase.rawQuery(
             """SELECT s.id, s.started_at,
-                COALESCE(s.ended_at, MAX(m.recorded_at), s.started_at), COUNT(m.id)
+                MAX(m.recorded_at), COUNT(m.id)
                FROM recording_sessions s
                LEFT JOIN metric_samples m ON m.session_id = s.id
                GROUP BY s.id
                HAVING COUNT(m.id) > 0
-               ORDER BY s.id DESC LIMIT 100""".trimIndent(),
+               ORDER BY s.id DESC""".trimIndent(),
             null
         ).use { cursor ->
             while (cursor.moveToNext()) {
@@ -249,8 +249,8 @@ class RecordingStore(
 
     private fun pruneEmptySessions(db: SQLiteDatabase) {
         db.execSQL(
-            "DELETE FROM recording_sessions WHERE id NOT IN " +
-                "(SELECT DISTINCT session_id FROM metric_samples)"
+            "DELETE FROM recording_sessions WHERE ended_at IS NOT NULL AND NOT EXISTS " +
+                "(SELECT 1 FROM metric_samples WHERE session_id = recording_sessions.id)"
         )
     }
 
