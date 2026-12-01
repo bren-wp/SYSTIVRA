@@ -10,8 +10,8 @@ android {
         applicationId = "com.brendigo.systivra"
         minSdk = 24
         targetSdk = 36
-        versionCode = 26
-        versionName = "0.12.0-preview.12"
+        versionCode = 27
+        versionName = "0.12.0-preview.13"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { compose = true; buildConfig = true }
