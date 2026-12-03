@@ -14,7 +14,7 @@
 
 - UI must match approved design references at measured, specified device resolutions; **no zero-difference claim without screenshots and image-diff reports**.
 - Splash is the only launch gate; no account, signup or introductory carousel.
-- English-only labels.
+- English default; optional Croatian UI.
 - No fake CPU, GPU, FPS, thermal or health data.
 - Distinguish **measured**, **derived**, **estimated** and **not available**.
 - Benchmark workloads must be bounded and stoppable.

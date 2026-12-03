@@ -1,6 +1,6 @@
 # SYSTIVRA screen-by-screen implementation and 1:1 QA matrix
 
-**Product rule:** only Splash precedes Dashboard. All visible UI is English. No login, registration, pricing, onboarding or fake health/performance values.
+**Product rule:** only Splash precedes Dashboard. English is the default UI language; Croatian is optional. No login, registration, pricing, onboarding or fake health/performance values.
 
 References exported: **37**. Each PNG is a **concept rendering**, not a verified app screenshot.
 
