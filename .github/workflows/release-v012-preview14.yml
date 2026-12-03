@@ -62,7 +62,7 @@ jobs:
         run: |
           set -euo pipefail
           workflows=(android-ci.yml android-reference-viewport.yml android-responsive-qa.yml android-splash-cold-start.yml)
-          declare -A passed
+          declare -A passed=()
           for attempt in $(seq 1 190); do
             test "$(gh api "repos/$GH_REPO/branches/main" --jq '.commit.sha')" = "$GITHUB_SHA"
             for workflow in "${workflows[@]}"; do
