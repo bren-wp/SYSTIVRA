@@ -20,7 +20,7 @@ Originally 2026-11-15; reviewed 2026-11-21
 
 ## Maintenance policy
 
-- Dependabot proposes upgrades in dedicated pull requests; all must pass CI before merge.
+- Dependency upgrades are reviewed manually in dedicated changes; all must pass CI before merge.
 - Do not automatically promote alpha/preview AndroidX versions to production.
 - Verify Gradle resolution, Kotlin compilation, unit tests, instrumentation compilation, lint and emulator tests.
 - Avoid asserting zero crashes or total Google Play compliance without device testing and Play Console review.
@@ -49,7 +49,7 @@ References:
 - Verified runtime dependencies are literal, pinned versions or version-catalog-free Compose BOM entries. No dynamic `+`, `SNAPSHOT`, or auto-changing dependency constraints were found in the reviewed Android Gradle file.
 - No INTERNET permission, ads or external analytics SDK appears in the current app manifest and dependency declarations.
 - **Not independently verified**: complete transitive Maven dependency graph, all resolved artifacts against a timestamped vulnerability database, signed dependency supply-chain provenance, and current Play Console policy state. A source/version review cannot establish that no known CVE exists anywhere in the full dependency graph.
-- Dependabot tracks Gradle and GitHub Actions weekly; production release must add a reproducible SBOM, dependency advisory scan and risk triage before claiming a full dependency-security pass.
+- Gradle and GitHub Actions dependencies are reviewed manually; production release must add a reproducible SBOM, dependency advisory scan and risk triage before claiming a full dependency-security pass.
 
 ## November 21 current stable dependency refresh
 

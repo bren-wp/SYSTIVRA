@@ -51,7 +51,7 @@ class DeviceMetrics(context: Context) {
 
     fun capture(): DeviceSnapshot {
         val memory = runCatching {
-            ActivityManager.MemoryInfo().also { info -> activityManager?.getMemoryInfo(info) }
+            activityManager?.let { manager -> ActivityManager.MemoryInfo().also(manager::getMemoryInfo) }
         }.getOrNull()
         val storage = runCatching { StatFs(Environment.getDataDirectory().absolutePath) }.getOrNull()
         val intent = runCatching {
@@ -59,7 +59,7 @@ class DeviceMetrics(context: Context) {
         }.getOrNull()
         val charge = intent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
         val scale = intent?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
-        val level = if (charge >= 0 && scale > 0) decimal(charge * 100.0 / scale) + "%" else null
+        val level = validBatteryPercent(charge, scale)?.let { decimal(it) + "%" }
         val temp = intent?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
             ?.takeIf { it != Int.MIN_VALUE && it > -1000 }?.let { decimal(it / 10.0) + " °C" }
         val charging = when (intent?.getIntExtra(BatteryManager.EXTRA_STATUS, -1)) {
@@ -81,7 +81,7 @@ class DeviceMetrics(context: Context) {
                 PowerManager.THERMAL_STATUS_CRITICAL -> "Critical"
                 PowerManager.THERMAL_STATUS_EMERGENCY -> "Emergency"
                 PowerManager.THERMAL_STATUS_SHUTDOWN -> "Shutdown"
-                else -> "Unknown"
+                else -> null
             }
         } else null
         val dm = app.resources.displayMetrics
@@ -102,8 +102,8 @@ class DeviceMetrics(context: Context) {
             ?.takeIf { it > 0 }
         val cpuLoad = cpuSampler.samplePercent()
         val detectedSensors = runCatching {
-            sensorManager?.getSensorList(Sensor.TYPE_ALL).orEmpty()
-        }.getOrDefault(emptyList())
+            sensorManager?.getSensorList(Sensor.TYPE_ALL)
+        }.getOrNull()
         val name = listOf(Build.MANUFACTURER, Build.MODEL).filter { !it.isNullOrBlank() }.joinToString(" ")
         return DeviceSnapshot(
             time = System.currentTimeMillis(),
@@ -118,14 +118,14 @@ class DeviceMetrics(context: Context) {
             gpu = detectedGpu,
             ram = listOf(
                 Reading("Total RAM", memory?.totalMem?.takeIf { it > 0L }?.let(::bytes), "ActivityManager.MemoryInfo"),
-                Reading("Available RAM", memory?.takeIf { it.totalMem > 0L && it.availMem >= 0L }?.let { bytes(it.availMem) }, "ActivityManager.MemoryInfo"),
-                Reading("Used RAM", memory?.takeIf { it.totalMem > 0L }?.let { bytes((it.totalMem - it.availMem).coerceAtLeast(0L)) }, "Derived from ActivityManager"),
+                Reading("Available RAM", memory?.let { validAvailableBytes(it.totalMem, it.availMem) }?.let(::bytes), "ActivityManager.MemoryInfo"),
+                Reading("Used RAM", memory?.let { validUsedBytes(it.totalMem, it.availMem) }?.let(::bytes), "Derived from ActivityManager"),
                 Reading("Low memory", memory?.takeIf { it.totalMem > 0L }?.let { if (it.lowMemory) "Yes" else "No" }, "ActivityManager.MemoryInfo")
             ),
             storage = listOf(
-                Reading("Total internal storage", storage?.totalBytes?.let(::bytes), "StatFs"),
-                Reading("Available storage", storage?.availableBytes?.let(::bytes), "StatFs"),
-                Reading("Used storage", storage?.let { bytes((it.totalBytes - it.availableBytes).coerceAtLeast(0L)) }, "Derived from StatFs")
+                Reading("Total internal storage", storage?.totalBytes?.takeIf { it > 0L }?.let(::bytes), "StatFs"),
+                Reading("Available storage", storage?.let { validAvailableBytes(it.totalBytes, it.availableBytes) }?.let(::bytes), "StatFs"),
+                Reading("Used storage", storage?.let { validUsedBytes(it.totalBytes, it.availableBytes) }?.let(::bytes), "Derived from StatFs")
             ),
             battery = listOf(
                 Reading("Charge level", level, "ACTION_BATTERY_CHANGED"),
@@ -153,8 +153,8 @@ class DeviceMetrics(context: Context) {
                 Reading("API level", Build.VERSION.SDK_INT.toString(), "Build.VERSION"),
                 Reading("Security patch", Build.VERSION.SECURITY_PATCH, "Build.VERSION")
             ),
-            sensors = listOf(Reading("Detected sensors", detectedSensors.size.toString(), "SensorManager")) +
-                detectedSensors.take(32).map { Reading(it.name, it.vendor, "SensorManager") }
+            sensors = listOf(Reading("Detected sensors", detectedSensors?.size?.toString(), "SensorManager")) +
+                detectedSensors.orEmpty().take(32).map { Reading(it.name, it.vendor, "SensorManager") }
         )
     }
     private fun decimal(value: Double): String = String.format(Locale.US, "%.1f", value)

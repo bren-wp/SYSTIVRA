@@ -1,3 +1,10 @@
+## v0.12.0-preview.14 — trustworthy measurements and stronger publication gate (2026-12-03)
+
+- Reject out-of-range battery, RAM and storage counters; keep failed sensor inventory and thermal reads unavailable.
+- Add boundary regression tests and require exact-commit build, reference viewport, responsive and cold-start QA before developer preview publication.
+- Disable automated dependency update PRs; preserve app identity, data schema and original references.
+- Android versionCode **28**. Production signing and physical-device / pixel-perfect approval remain pending.
+
 ## v0.12.0-preview.13 — recording integrity and complete retained history (2026-12-01)
 
 - Preserve active empty sessions during routine cleanup, expose all retained sessions, and report actual sampled duration.

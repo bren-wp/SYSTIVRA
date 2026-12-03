@@ -34,4 +34,4 @@ The only accepted Android application ID is **`com.brendigo.systivra`**. The app
 
 ## November 15, 2026 dependency refresh
 
-AGP upgraded from 9.3.0 to 9.4.0; AndroidX Core SplashScreen upgraded from 1.0.1 to 1.2.0. Other AndroidX/Kotlin libraries remain on published stable versions (not alpha/RC). Dependabot PRs will propose future upgrades after CI checks. The core Android package already targets API 36 and supports minSdk 24. The latest Play listing and screenshot rules still need verification in Play Console before submission; no screenshot is considered store-ready merely because it exists in a CI artifact.
+AGP upgraded from 9.3.0 to 9.4.0; AndroidX Core SplashScreen upgraded from 1.0.1 to 1.2.0. Other AndroidX/Kotlin libraries remain on published stable versions (not alpha/RC). Future dependency upgrades require manual review and CI checks. The core Android package already targets API 36 and supports minSdk 24. The latest Play listing and screenshot rules still need verification in Play Console before submission; no screenshot is considered store-ready merely because it exists in a CI artifact.
